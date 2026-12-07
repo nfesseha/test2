@@ -6,7 +6,7 @@
   - user_id (PK)
   - email (UNIQUE)
   - password_hash
-  - role: manager, technician, student
+  - role: manager, laboratory_technician, maintenance_technician, student
   - is_active
   - must_change_password
   - last_login_at
@@ -31,8 +31,17 @@
   - study_program_id (FK → study_programs)
   - photo_path
 
-- **technicians**
-  - technician_id (PK)
+- **laboratory_technicians**
+  - laboratory_technician_id (PK)
+  - user_id (FK → users, UNIQUE)
+  - employee_number (UNIQUE)
+  - last_name
+  - first_name
+  - laboratory_id (FK → laboratories)
+  - photo_path
+
+- **maintenance_technicians**
+  - maintenance_technician_id (PK)
   - user_id (FK → users, UNIQUE)
   - employee_number (UNIQUE)
   - last_name
@@ -123,7 +132,7 @@
   - status: pending, repaired, approved, unrepairable
   - reported_by_user_id (FK → users)
   - reported_at
-  - repaired_by_user_id (nullable FK → users)
+  - repaired_by_maintenance_technician_id (nullable FK → maintenance_technicians)
   - repaired_at (nullable)
   - approved_by_user_id (nullable FK → users)
   - unrepairable_proposed_at (nullable)
@@ -188,7 +197,7 @@
 - View own loans and overdue loans.
 - View own fines.
 
-### Technician
+### Laboratory Technician
 
 - Log in and change own password.
 - View own profile.
@@ -199,10 +208,18 @@
 - Hand over equipment and process returns and inspections.
 - View all fines and mark fines as paid.
 - Report damage and view damage reports.
-- Mark equipment as repaired and approve repairs.
-- Mark equipment as irreparable.
 - Request restock.
 - View restock requests.
+- View repair tickets and approve completed repairs.
+
+### Maintenance Technician
+
+- Log in and change own password.
+- View own profile.
+- View assigned equipment and repair tickets.
+- Inspect and diagnose reported equipment faults.
+- Repair equipment and mark repair tickets as repaired.
+- Propose equipment as unrepairable.
 
 ### Manager
 
@@ -210,7 +227,8 @@
 - View own profile.
 - Edit names, email addresses, and study programs.
 - Create, edit, and deactivate student accounts.
-- Create, edit, and deactivate technician accounts.
+- Create, edit, and deactivate laboratory technician accounts.
+- Create, edit, and deactivate maintenance technician accounts.
 - Create, edit, and deactivate manager accounts.
 - Reset another user's password.
 - View equipment types and availability.
@@ -221,7 +239,8 @@
 - Hand over equipment and process returns and inspections.
 - View all loans and overdue loans.
 - View all fines, mark fines as paid, and waive fines.
-- Report damage, view damage reports, mark equipment as repaired, and approve repairs.
-- Mark equipment unrepairable.
+- Report damage and view damage reports.
+- View repair tickets and oversee repair progress.
+- Approve completed repairs and confirm equipment is unrepairable.
 - View restock requests and reject or approve and fulfill them.
 - View the audit log.
