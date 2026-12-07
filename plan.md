@@ -127,16 +127,6 @@
   - decided_by_manager_id (nullable FK → managers)
   - decided_at (nullable)
 
-### Restock process
-
-- A restock request is created for an existing equipment type.
-- The manager reviews the request and either approves or rejects it.
-- If approved:
-  - The new physical items are added as individual records in **equipment_units**.
-  - Each new unit is linked to the relevant equipment type through type_id.
-  - Each unit receives its own serial number, laboratory, and initial status.
-  - Once the new units have been added, the restock request is marked as fulfilled.
-
 ## 6. Audit Logging
 
 - **audit_logs**
@@ -145,46 +135,6 @@
   - entity
   - entity_id
   - details (JSON)
-
----
-
-## 7. Relationships
-
-- **users**
-  - 1 → 0..1 students (depending on role)
-  - 1 → 0..1 technicians (depending on role)
-  - 1 → 0..1 managers (depending on role)
-  - 1 → many audit_logs
-
-- **study_programs**
-  - 1 → many students
-
-- **laboratories**
-  - 1 → many technicians
-  - 1 → many equipment_units
-
-- **equipment_categories**
-  - 1 → many equipment_types
-
-- **equipment_types**
-  - 1 → many equipment_units
-  - 1 → many restock_requests
-
-- **equipment_units**
-  - 1 → many reservations
-  - 1 → many loans
-  - 1 → many repair_tickets
-
-- **students**
-  - 1 → many reservations
-  - 1 → many loans
-
-- **reservations**
-  - 1 → 0..1 loans
-
-- **loans**
-  - 1 → many fines
-  - 1 → 0..many repair_tickets
 
 ---
 
