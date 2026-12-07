@@ -3,6 +3,7 @@
 ## 1. User Management
 
 - **users**
+  - user_id (PK)
   - email (UNIQUE)
   - password_hash
   - role: manager, technician, student
@@ -12,14 +13,17 @@
   - updated_at
 
 - **study_programs**
+  - study_program_id (PK)
   - name (UNIQUE)
   - degree_level: bachelor, master
 
 - **laboratories**
+  - laboratory_id (PK)
   - name (UNIQUE)
   - location
 
 - **students**
+  - student_id (PK)
   - user_id (FK → users, UNIQUE)
   - matriculation_number (UNIQUE)
   - last_name
@@ -28,6 +32,7 @@
   - photo_path
 
 - **technicians**
+  - technician_id (PK)
   - user_id (FK → users, UNIQUE)
   - employee_number (UNIQUE)
   - last_name
@@ -36,6 +41,7 @@
   - photo_path
 
 - **managers**
+  - manager_id (PK)
   - user_id (FK → users, UNIQUE)
   - employee_number (UNIQUE)
   - last_name
@@ -44,9 +50,11 @@
 ## 2. Equipment Management
 
 - **equipment_categories**
+  - category_id (PK)
   - name (UNIQUE)
 
 - **equipment_types** — the product/model
+  - type_id (PK)
   - category_id (FK → equipment_categories)
   - name
   - manufacturer
@@ -58,8 +66,8 @@
   - is_active
 
 - **equipment_units** — the individual physical piece
+  - unit_id (PK) — internal identifier printed as a QR code or barcode
   - type_id (FK → equipment_types)
-  - unit_code (UNIQUE) — internal identifier printed as a QR code or barcode
   - laboratory_id (FK → laboratories)
   - storage_location
   - status: available, reserved, on_loan, in_repair, out_of_service
@@ -72,6 +80,7 @@
 ## 3. Reservations and Loans
 
 - **reservations** — equipment booked but not yet taken
+  - reservation_id (PK)
   - unit_id (FK → equipment_units)
   - student_id (FK → students)
   - created_by_user_id (FK → users)
@@ -82,6 +91,7 @@
   - cancelled_at
 
 - **loans** — equipment that has actually been taken
+  - loan_id (PK)
   - unit_id (FK → equipment_units)
   - student_id (FK → students)
   - reservation_id (nullable FK → reservations)
@@ -96,6 +106,7 @@
 ## 4. Fines and Repairs
 
 - **fines**
+  - fine_id (PK)
   - loan_id (FK → loans)
   - type: late_return, damage
   - amount
@@ -105,6 +116,7 @@
   - reason
 
 - **repair_tickets**
+  - repair_ticket_id (PK)
   - unit_id (FK → equipment_units)
   - loan_id (nullable FK → loans)
   - damage_description
@@ -120,6 +132,7 @@
 ## 5. Inventory Management
 
 - **restock_requests**
+  - restock_request_id (PK)
   - type_id (FK → equipment_types)
   - suggested_quantity
   - reason
@@ -130,6 +143,7 @@
 ## 6. Audit Logging
 
 - **audit_logs**
+  - audit_log_id (PK)
   - actor_user_id (FK → users)
   - action
   - entity
