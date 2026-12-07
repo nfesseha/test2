@@ -118,7 +118,7 @@
   - unrepairable_proposed_at (nullable)
   - resolved_at (nullable)
 
-## 5. Inventory and Demand
+## 5. Inventory Management
 
 - **restock_requests**
   - type_id (FK → equipment_types)
@@ -128,10 +128,15 @@
   - decided_by_manager_id (nullable FK → managers)
   - decided_at (nullable)
 
-- **unmet_demand**
-  - type_id (FK → equipment_types)
-  - student_id (FK → students)
-  - requested_at
+### Restock process
+
+- A restock request is created for an existing equipment type.
+- The manager reviews the request and either approves or rejects it.
+- If approved:
+  - The new physical items are added as individual records in **equipment_units**.
+  - Each new unit is linked to the relevant equipment type through type_id.
+  - Each unit receives its own serial number, asset tag, laboratory, and initial status.
+  - Once the new units have been added, the restock request is marked as fulfilled.
 
 ## 6. Audit Logging
 
@@ -165,7 +170,6 @@
 - **equipment_types**
   - 1 → many equipment_units
   - 1 → many restock_requests
-  - 1 → many unmet_demand
 
 - **equipment_units**
   - 1 → many reservations
@@ -175,7 +179,6 @@
 - **students**
   - 1 → many reservations
   - 1 → many loans
-  - 1 → many unmet_demand
 
 - **reservations**
   - 1 → 0..1 loans
@@ -206,6 +209,7 @@
 - **Restock request**
   - proposed → approved → fulfilled
   - proposed → rejected
+  - The request is marked fulfilled after the new equipment-unit records have been added.
 
 ---
 
@@ -366,9 +370,9 @@
 - Enforce foreign keys and unique constraints in the database.
 - Make fields nullable only where explicitly indicated or where the requirements justify it.
 - Restrict role, status, condition, and type fields to the listed values.
-- Store `equipment_types.specs` and `audit_logs.details` as JSON.
-- Use `equipment_units.deleted_at` for soft deletion rather than immediately deleting equipment records.
+- Store equipment_types.specs and audit_logs.details as JSON.
+- Use equipment_units.deleted_at for soft deletion rather than immediately deleting equipment records.
 - Enforce role permissions in the backend, not only in the user interface.
 - Ensure a user's role matches their profile record and prevent incompatible profile combinations.
-- Define which actions move an equipment unit between statuses, especially when it enters `in_repair`.
+- Define which actions move an equipment unit between statuses, especially when it enters in_repair.
 - Decide whether repair approval is required before a unit becomes available again.
