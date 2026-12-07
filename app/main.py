@@ -143,12 +143,20 @@ def reserve(data: schemas.ReservationCreate, db: Session = Depends(get_db), user
         raise HTTPException(403, "You cannot create reservations")
     if not (data.pickup_window_start < data.pickup_window_end < data.planned_return_at):
         raise HTTPException(400, "Reservation dates must be in chronological order")
-    unit = db.get(models.EquipmentUnit, data.unit_id)
-    if not unit or unit.deleted_at or unit.status != "available":
-        raise HTTPException(409, "Equipment unit is not available")
     if not db.get(models.Student, data.student_id):
         raise HTTPException(404, "Student not found")
-    item = models.Reservation(**data.model_dump(), created_by_user_id=user.user_id)
+    unit = db.query(models.EquipmentUnit).filter_by(
+        type_id=data.type_id, status="available", deleted_at=None
+    ).first()
+    if not unit:
+        raise HTTPException(409, "No available units of this equipment type")
+    item = models.Reservation(
+        unit_id=unit.unit_id, student_id=data.student_id,
+        created_by_user_id=user.user_id,
+        pickup_window_start=data.pickup_window_start,
+        pickup_window_end=data.pickup_window_end,
+        planned_return_at=data.planned_return_at
+    )
     unit.status = "reserved"
     db.add(item); db.commit(); db.refresh(item)
     log(db, user, "create", "reservation", item.reservation_id); db.commit()
@@ -289,24 +297,45 @@ def repairs(db: Session = Depends(get_db), user=Depends(allow("manager", "labora
 
 
 @app.patch("/repairs/{ticket_id}/complete")
-def complete_repair(ticket_id: int, db: Session = Depends(get_db), user=Depends(allow("maintenance_technician"))):
+def complete_repair(ticket_id: int, outcome: str = "fixed", db: Session = Depends(get_db), user=Depends(allow("maintenance_technician"))):
     item = db.get(models.RepairTicket, ticket_id)
     if not item or item.status != "pending":
         raise HTTPException(404, "Pending repair not found")
-    item.status = "repaired"; item.repaired_by_user_id = user.user_id; item.repaired_at = datetime.utcnow()
-    db.commit(); log(db, user, "complete", "repair_ticket", item.repair_ticket_id); db.commit()
+    if outcome not in {"fixed", "unrepairable"}:
+        raise HTTPException(400, "Outcome must be fixed or unrepairable")
+    item.repaired_by_user_id = user.user_id
+    item.repaired_at = datetime.utcnow()
+    if outcome == "fixed":
+        item.status = "awaiting_approval"
+    else:
+        item.status = "unrepairable_proposed"
+        item.unrepairable_proposed_by_user_id = user.user_id
+        item.unrepairable_proposed_at = datetime.utcnow()
+    db.commit(); log(db, user, outcome, "repair_ticket", item.repair_ticket_id); db.commit()
     return item
 
 
 @app.patch("/repairs/{ticket_id}/approve")
-def approve_repair(ticket_id: int, db: Session = Depends(get_db), user=Depends(allow("manager", "laboratory_technician"))):
+def approve_repair(ticket_id: int, decision: str = "fixed", db: Session = Depends(get_db), user=Depends(allow("manager", "laboratory_technician"))):
     item = db.get(models.RepairTicket, ticket_id)
-    if not item or item.status != "repaired":
-        raise HTTPException(404, "Completed repair not found")
-    item.status = "approved"; item.repair_approved_by_user_id = user.user_id
-    item.repair_approved_at = datetime.utcnow(); item.resolved_at = datetime.utcnow()
-    db.get(models.EquipmentUnit, item.unit_id).status = "available"
-    db.commit(); log(db, user, "approve", "repair_ticket", item.repair_ticket_id); db.commit()
+    expected_status = "awaiting_approval" if decision == "fixed" else "unrepairable_proposed"
+    if not item or decision not in {"fixed", "unrepairable"} or item.status != expected_status:
+        raise HTTPException(400, "Repair ticket or decision is not valid")
+    unit = db.get(models.EquipmentUnit, item.unit_id)
+    item.repair_approved_by_user_id = user.user_id
+    item.repair_approved_at = datetime.utcnow()
+    item.resolved_at = datetime.utcnow()
+    if decision == "fixed":
+        item.status = "approved"
+        unit.status = "available"
+        unit.condition = "good"
+    else:
+        item.status = "unrepairable"
+        item.unrepairable_confirmed_by_user_id = user.user_id
+        item.unrepairable_confirmed_at = datetime.utcnow()
+        unit.status = "storage_room"
+        unit.storage_location = "Storage room"
+    db.commit(); log(db, user, decision, "repair_ticket", item.repair_ticket_id); db.commit()
     return item
 
 
