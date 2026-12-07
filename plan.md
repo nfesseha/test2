@@ -129,13 +129,16 @@
   - unit_id (FK → equipment_units)
   - loan_id (nullable FK → loans)
   - damage_description
-  - status: pending, repaired, approved, unrepairable
+  - status: pending, repaired, approved, unrepairable_proposed, unrepairable
   - reported_by_user_id (FK → users)
   - reported_at
   - repaired_by_maintenance_technician_id (nullable FK → maintenance_technicians)
   - repaired_at (nullable)
   - approved_by_user_id (nullable FK → users)
+  - unrepairable_proposed_by_maintenance_technician_id (nullable FK → maintenance_technicians)
   - unrepairable_proposed_at (nullable)
+  - unrepairable_confirmed_by_manager_id (nullable FK → managers)
+  - unrepairable_confirmed_at (nullable)
   - resolved_at (nullable)
 
 ## 5. Inventory Management
@@ -176,7 +179,7 @@
 
 - **Repair**
   - pending → repaired → approved
-  - pending → unrepairable
+  - pending → unrepairable_proposed → unrepairable
 
 - **Restock request**
   - proposed → approved → fulfilled
@@ -206,6 +209,7 @@
 - View all reservations and cancel any reservation.
 - View all loans and overdue loans.
 - Hand over equipment and process returns and inspections.
+- Create fines for late returns or damage.
 - View all fines and mark fines as paid.
 - Report damage and view damage reports.
 - Request restock.
@@ -219,7 +223,7 @@
 - View assigned equipment and repair tickets.
 - Inspect and diagnose reported equipment faults.
 - Repair equipment and mark repair tickets as repaired.
-- Propose equipment as unrepairable.
+- Propose equipment as unrepairable for manager confirmation.
 
 ### Manager
 
@@ -241,6 +245,6 @@
 - View all fines, mark fines as paid, and waive fines.
 - Report damage and view damage reports.
 - View repair tickets and oversee repair progress.
-- Approve completed repairs and confirm equipment is unrepairable.
+- Approve completed repairs and confirm equipment proposed as unrepairable.
 - View restock requests and reject or approve and fulfill them.
 - View the audit log.
