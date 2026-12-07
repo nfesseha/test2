@@ -166,30 +166,6 @@
 
 ---
 
-## 8. Status Workflows
-
-- **Equipment unit**
-  - available → reserved → on_loan → available
-  - available / on_loan → in_repair
-  - in_repair → available
-  - in_repair → out_of_service
-
-- **Reservation**
-  - active → fulfilled
-  - active → cancelled
-  - active → expired
-
-- **Repair ticket**
-  - pending → repaired → approved (repaired by a Maintenance Technician; approved by either a Laboratory Technician or Manager)
-  - pending → unrepairable_proposed → unrepairable (proposed by a Maintenance Technician; confirmed by a Manager)
-
-- **Restock request**
-  - Laboratory Technician submits request → proposed
-  - Manager approves or rejects → approved / rejected
-  - After approval, the new equipment-unit records are added → fulfilled
-
----
-
 ## 9. Access Levels
 
 ### Student
