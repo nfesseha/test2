@@ -124,22 +124,30 @@
   - waived_by_user_id (nullable FK → users; manager role checked in Python)
   - reason
 
-- **repair_tickets**
+- **repair_tickets** — one record for each reported damage case
   - repair_ticket_id (PK)
   - unit_id (FK → equipment_units)
   - loan_id (nullable FK → loans)
   - damage_description
   - status: pending, repaired, approved, unrepairable_proposed, unrepairable
-  - reported_by_user_id (FK → users)
+  - reported_by_user_id (FK → users; laboratory technician or manager role checked in Python)
   - reported_at
-  - repaired_by_user_id (nullable FK → users; maintenance technician role checked in Python)
-  - repaired_at (nullable)
-  - approved_by_user_id (nullable FK → users; laboratory technician or manager role checked in Python)
-  - unrepairable_proposed_by_user_id (nullable FK → users; maintenance technician role checked in Python)
-  - unrepairable_proposed_at (nullable)
-  - unrepairable_confirmed_by_user_id (nullable FK → users; manager role checked in Python)
-  - unrepairable_confirmed_at (nullable)
-  - resolved_at (nullable)
+  - resolved_at (nullable; set when the ticket reaches approved or unrepairable)
+
+- **repair_actions** — records the actions taken during a repair ticket's lifecycle
+  - repair_action_id (PK)
+  - repair_ticket_id (FK → repair_tickets)
+  - action_type: repaired, approved, unrepairable_proposed, unrepairable_confirmed
+  - performed_by_user_id (FK → users; allowed role depends on action_type and is checked in Python)
+  - performed_at
+
+  **Role rules for repair actions:**
+  - repaired: maintenance technician
+  - approved: laboratory technician or manager
+  - unrepairable_proposed: maintenance technician
+  - unrepairable_confirmed: manager
+
+  The application validates that each action is allowed for the ticket's current status and updates the ticket status in the same database transaction. The ticket's status is the current state; repair_actions provides the action history.
 
 ## 5. Inventory Management
 
@@ -178,9 +186,9 @@
   - active → cancelled
   - active → expired
 
-- **Repair**
-  - pending → repaired → approved (approved by either a Laboratory Technician or Manager)
-  - pending → unrepairable_proposed → unrepairable (confirmed by a Manager)
+- **Repair ticket**
+  - pending → repaired → approved (repaired by a Maintenance Technician; approved by either a Laboratory Technician or Manager)
+  - pending → unrepairable_proposed → unrepairable (proposed by a Maintenance Technician; confirmed by a Manager)
 
 - **Restock request**
   - Laboratory Technician submits request → proposed
@@ -223,7 +231,7 @@
 - View own profile.
 - View equipment details and repair tickets requiring maintenance.
 - Inspect and diagnose reported equipment faults.
-- Repair equipment and mark repair tickets as repaired.
+- Repair equipment and record the repair action.
 - Propose equipment as unrepairable for manager confirmation.
 
 ### Manager
