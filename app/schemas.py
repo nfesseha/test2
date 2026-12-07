@@ -42,7 +42,7 @@ class EquipmentUnitCreate(BaseModel):
     condition: str = "good"
 
 class ReservationCreate(BaseModel):
-    unit_id: int
+    type_id: int
     student_id: int
     pickup_window_start: datetime
     pickup_window_end: datetime
