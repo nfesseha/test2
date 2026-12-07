@@ -63,8 +63,10 @@ Use /docs to inspect every endpoint, its input fields and its response format.
 | PATCH | /fines/{id}/pay | Mark fine paid |
 | PATCH | /fines/{id}/waive?reason=... | Manager waives fine |
 | GET, POST | /repairs | List and report damage |
-| PATCH | /repairs/{id}/complete | Maintenance marks repair complete |
-| PATCH | /repairs/{id}/approve | Manager/ lab technician approves repair |
+| PATCH | /repairs/{id}/complete?outcome=fixed | Maintenance technician finishes repair and requests approval |
+| PATCH | /repairs/{id}/complete?outcome=unrepairable | Maintenance technician proposes storage |
+| PATCH | /repairs/{id}/approve?decision=fixed | Manager/lab technician approves and returns unit to availability |
+| PATCH | /repairs/{id}/approve?decision=unrepairable | Manager/lab technician confirms and sends unit to storage room |
 | GET, POST | /restock-requests | List and request stock |
 | PATCH | /restock-requests/{id}/decide?decision=approved | Manager approves/rejects |
 | GET | /audit-logs | Manager views audit history |
@@ -102,3 +104,18 @@ Important gaps to complete before real use:
 - Add tests, backups, HTTPS, a strong SECRET_KEY and a security review.
 
 Date fields use naive UTC datetimes. Send ISO 8601 date-time strings consistently. Fine amounts are numeric; agree on the currency before use.
+
+
+## Frontend integration
+
+The backend stays a plain FastAPI application so the frontend can be developed on a separate branch. The frontend can either call the API over HTTP or, if the team chooses to serve NiceGUI in the same process, mount NiceGUI on the FastAPI app. No frontend code is required in this backend branch.
+
+Reservations are made with an equipment **type_id**, not a physical unit_id. The API checks for an available unit of that type and assigns the first available one. The response includes the assigned unit_id.
+
+## Damage and repair workflow
+
+- Only a manager or laboratory technician can create a damage report. The student tells one of them; students do not submit damage reports directly.
+- Reporting damage changes the unit status to in_repair, so it cannot be reserved.
+- A maintenance technician completes the repair endpoint with outcome=fixed or outcome=unrepairable.
+- A manager or laboratory technician must then approve the result. A fixed unit becomes available again. An unrepairable unit gets status=storage_room and its storage location is set to Storage room.
+- The repair ticket records who reported, worked on, and approved the case.
