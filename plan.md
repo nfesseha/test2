@@ -220,7 +220,7 @@
 
 - Log in and change own password.
 - View own profile.
-- View assigned equipment and repair tickets.
+- View equipment details and repair tickets requiring maintenance.
 - Inspect and diagnose reported equipment faults.
 - Repair equipment and mark repair tickets as repaired.
 - Propose equipment as unrepairable for manager confirmation.
