@@ -134,8 +134,8 @@
 - **restock_requests**
   - restock_request_id (PK)
   - type_id (FK → equipment_types)
-  - suggested_quantity
-  - reason
+  - requested_quantity
+  - note
   - status: proposed, approved, rejected, fulfilled
   - decided_by_manager_id (nullable FK → managers)
   - decided_at (nullable)
@@ -200,7 +200,8 @@
 - View all fines and mark fines as paid.
 - Report damage and view damage reports.
 - Mark equipment as repaired and approve repairs.
-- Propose that equipment is unrepairable.
+- Mark equipment as irreparable.
+- Request restock.
 - View restock requests.
 
 ### Manager
@@ -210,7 +211,7 @@
 - Edit names, email addresses, and study programs.
 - Create, edit, and deactivate student accounts.
 - Create, edit, and deactivate technician accounts.
-- Create manager accounts.
+- Create, edit, and deactivate manager accounts.
 - Reset another user's password.
 - View equipment types and availability.
 - Manage equipment categories, types, and individual units.
@@ -221,6 +222,6 @@
 - View all loans and overdue loans.
 - View all fines, mark fines as paid, and waive fines.
 - Report damage, view damage reports, mark equipment as repaired, and approve repairs.
-- Declare equipment unrepairable.
-- View restock requests and approve, reject, or fulfill them.
+- Mark equipment unrepairable.
+- View restock requests and reject or approve and fulfill them.
 - View the audit log.
