@@ -134,7 +134,7 @@
   - reported_at
   - repaired_by_maintenance_technician_id (nullable FK → maintenance_technicians)
   - repaired_at (nullable)
-  - approved_by_user_id (nullable FK → users)
+  - approved_by_user_id (nullable FK → users; approval by either a Laboratory Technician or Manager)
   - unrepairable_proposed_by_maintenance_technician_id (nullable FK → maintenance_technicians)
   - unrepairable_proposed_at (nullable)
   - unrepairable_confirmed_by_manager_id (nullable FK → managers)
@@ -178,7 +178,7 @@
   - active → expired
 
 - **Repair**
-  - pending → repaired → approved
+  - pending → repaired → approved (approved by either a Laboratory Technician or Manager)
   - pending → unrepairable_proposed → unrepairable
 
 - **Restock request**
