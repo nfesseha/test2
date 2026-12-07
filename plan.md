@@ -59,7 +59,7 @@
 
 - **equipment_units** — the individual physical piece
   - type_id (FK → equipment_types)
-  - serial_number (UNIQUE)
+  - unit_code (UNIQUE) — internal identifier printed as a QR code or barcode
   - laboratory_id (FK → laboratories)
   - storage_location
   - status: available, reserved, on_loan, in_repair, out_of_service
