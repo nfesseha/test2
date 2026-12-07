@@ -164,149 +164,49 @@
 
 ## 9. Access Levels
 
-### Account Management
+### Student
 
-- **Log in and change own password**
-  - Student: yes
-  - Technician: yes
-  - Manager: yes
+- Log in and change own password.
+- View own profile.
+- View equipment types and availability.
+- Create reservations for own use.
+- View own reservations and cancel own reservations.
+- View own loans and overdue loans.
+- View own fines.
 
-- **View own profile**
-  - Student: yes
-  - Technician: yes
-  - Manager: yes
+### Technician
 
-- **Edit names, emails, and study programs**
-  - Student: no
-  - Technician: no
-  - Manager: yes
+- Log in and change own password.
+- View own profile.
+- View equipment types and availability.
+- Create reservations on behalf of students.
+- View all reservations and cancel any reservation.
+- View all loans and overdue loans.
+- Hand over equipment and process returns and inspections.
+- View all fines and mark fines as paid.
+- Report damage and view damage reports.
+- Mark equipment as repaired and approve repairs.
+- Propose that equipment is unrepairable.
+- View restock requests.
 
-- **Create, edit, and deactivate students**
-  - Student: no
-  - Technician: no
-  - Manager: yes
+### Manager
 
-- **Create, edit, and deactivate technicians**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-- **Create managers**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-- **Reset another user's password**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-### Equipment and Inventory
-
-- **View equipment types and availability**
-  - Student: yes
-  - Technician: yes
-  - Manager: yes
-
-- **Manage categories, types, and units**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-- **Manage laboratories and study programs**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-### Reservations and Loans
-
-- **Create reservation**
-  - Student: own
-  - Technician: for student
-  - Manager: for student
-
-- **Cancel reservation**
-  - Student: own
-  - Technician: any
-  - Manager: any
-
-- **View reservations**
-  - Student: own
-  - Technician: all
-  - Manager: all
-
-- **Hand over equipment**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **Process return and inspection**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **View loans and overdue loans**
-  - Student: own
-  - Technician: all
-  - Manager: all
-
-### Fines
-
-- **View fines**
-  - Student: own
-  - Technician: all
-  - Manager: all
-
-- **Mark fine as paid**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **Waive fine**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-### Damage and Repairs
-
-- **Report damage**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **Mark equipment as repaired**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **Approve repair**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **Declare equipment unrepairable**
-  - Student: no
-  - Technician: propose
-  - Manager: yes
-
-- **View damage reports**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-### Restock and Audit Logs
-
-- **View restock requests**
-  - Student: no
-  - Technician: yes
-  - Manager: yes
-
-- **Approve, reject, and fulfill restock requests**
-  - Student: no
-  - Technician: no
-  - Manager: yes
-
-- **View audit log**
-  - Student: no
-  - Technician: no
-  - Manager: yes
+- Log in and change own password.
+- View own profile.
+- Edit names, email addresses, and study programs.
+- Create, edit, and deactivate student accounts.
+- Create, edit, and deactivate technician accounts.
+- Create manager accounts.
+- Reset another user's password.
+- View equipment types and availability.
+- Manage equipment categories, types, and individual units.
+- Manage laboratories and study programs.
+- Create reservations on behalf of students.
+- View all reservations and cancel any reservation.
+- Hand over equipment and process returns and inspections.
+- View all loans and overdue loans.
+- View all fines, mark fines as paid, and waive fines.
+- Report damage, view damage reports, mark equipment as repaired, and approve repairs.
+- Declare equipment unrepairable.
+- View restock requests and approve, reject, or fulfill them.
+- View the audit log.
