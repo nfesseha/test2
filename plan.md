@@ -121,7 +121,7 @@
   - amount
   - paid_at (nullable)
   - waived_at (nullable)
-  - waived_by_manager_id (nullable FK → managers)
+  - waived_by_user_id (nullable FK → users; manager role checked in Python)
   - reason
 
 - **repair_tickets**
@@ -132,12 +132,12 @@
   - status: pending, repaired, approved, unrepairable_proposed, unrepairable
   - reported_by_user_id (FK → users)
   - reported_at
-  - repaired_by_maintenance_technician_id (nullable FK → maintenance_technicians)
+  - repaired_by_user_id (nullable FK → users; maintenance technician role checked in Python)
   - repaired_at (nullable)
-  - approved_by_user_id (nullable FK → users; approval by either a Laboratory Technician or Manager)
-  - unrepairable_proposed_by_maintenance_technician_id (nullable FK → maintenance_technicians)
+  - approved_by_user_id (nullable FK → users; laboratory technician or manager role checked in Python)
+  - unrepairable_proposed_by_user_id (nullable FK → users; maintenance technician role checked in Python)
   - unrepairable_proposed_at (nullable)
-  - unrepairable_confirmed_by_manager_id (nullable FK → managers)
+  - unrepairable_confirmed_by_user_id (nullable FK → users; manager role checked in Python)
   - unrepairable_confirmed_at (nullable)
   - resolved_at (nullable)
 
@@ -148,8 +148,9 @@
   - type_id (FK → equipment_types)
   - requested_quantity
   - note
+  - requested_by_user_id (FK → users; laboratory technician role checked in Python)
   - status: proposed, approved, rejected, fulfilled
-  - decided_by_manager_id (nullable FK → managers)
+  - decided_by_user_id (nullable FK → users; manager role checked in Python)
   - decided_at (nullable)
 
 ## 6. Audit Logging
@@ -179,12 +180,12 @@
 
 - **Repair**
   - pending → repaired → approved (approved by either a Laboratory Technician or Manager)
-  - pending → unrepairable_proposed → unrepairable
+  - pending → unrepairable_proposed → unrepairable (confirmed by a Manager)
 
 - **Restock request**
-  - proposed → approved → fulfilled
-  - proposed → rejected
-  - The request is marked fulfilled after the new equipment-unit records have been added.
+  - Laboratory Technician submits request → proposed
+  - Manager approves or rejects → approved / rejected
+  - After approval, the new equipment-unit records are added → fulfilled
 
 ---
 
