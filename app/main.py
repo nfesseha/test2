@@ -303,10 +303,10 @@ def complete_repair(ticket_id: int, outcome: str = "fixed", db: Session = Depend
         raise HTTPException(404, "Pending repair not found")
     if outcome not in {"fixed", "unrepairable"}:
         raise HTTPException(400, "Outcome must be fixed or unrepairable")
-    item.repaired_by_user_id = user.user_id
-    item.repaired_at = datetime.utcnow()
     if outcome == "fixed":
         item.status = "awaiting_approval"
+        item.repaired_by_user_id = user.user_id
+        item.repaired_at = datetime.utcnow()
     else:
         item.status = "unrepairable_proposed"
         item.unrepairable_proposed_by_user_id = user.user_id
