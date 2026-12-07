@@ -132,23 +132,23 @@
   - status: pending, repaired, approved, unrepairable_proposed, unrepairable
   - reported_by_user_id (FK → users; laboratory technician or manager role checked in Python)
   - reported_at
+  - repaired_by_user_id (nullable FK → users; maintenance technician role checked in Python)
+  - repaired_at (nullable)
+  - repair_approved_by_user_id (nullable FK → users; laboratory technician or manager role checked in Python)
+  - repair_approved_at (nullable)
+  - unrepairable_proposed_by_user_id (nullable FK → users; maintenance technician role checked in Python)
+  - unrepairable_proposed_at (nullable)
+  - unrepairable_confirmed_by_user_id (nullable FK → users; manager role checked in Python)
+  - unrepairable_confirmed_at (nullable)
   - resolved_at (nullable; set when the ticket reaches approved or unrepairable)
 
-- **repair_actions** — records the actions taken during a repair ticket's lifecycle
-  - repair_action_id (PK)
-  - repair_ticket_id (FK → repair_tickets)
-  - action_type: repaired, approved, unrepairable_proposed, unrepairable_confirmed
-  - performed_by_user_id (FK → users; allowed role depends on action_type and is checked in Python)
-  - performed_at
-
-  **Role rules for repair actions:**
-  - repaired: maintenance technician
-  - approved: laboratory technician or manager
-  - unrepairable_proposed: maintenance technician
-  - unrepairable_confirmed: manager
-
-  The application validates that each action is allowed for the ticket's current status and updates the ticket status in the same database transaction. The ticket's status is the current state; repair_actions provides the action history.
-
+  **Repair workflow rules:**
+  - A ticket starts as pending.
+  - A Maintenance Technician records the repair, setting repaired_by_user_id and repaired_at; status becomes repaired.
+  - A Laboratory Technician or Manager approves the completed repair, setting repair_approved_by_user_id and repair_approved_at; status becomes approved.
+  - Alternatively, a Maintenance Technician proposes the equipment as unrepairable, setting unrepairable_proposed_by_user_id and unrepairable_proposed_at; status becomes unrepairable_proposed.
+  - A Manager confirms the proposal, setting unrepairable_confirmed_by_user_id and unrepairable_confirmed_at; status becomes unrepairable.
+  - The application checks the actor's actual role and the ticket's current status before each action, and updates the relevant fields and status in the same database transaction.
 ## 5. Inventory Management
 
 - **restock_requests**
