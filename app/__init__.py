@@ -1,0 +1,1 @@
+"""University laboratory booking application."""
