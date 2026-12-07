@@ -138,17 +138,10 @@
   - repair_approved_at (nullable)
   - unrepairable_proposed_by_user_id (nullable FK → users; maintenance technician role checked in Python)
   - unrepairable_proposed_at (nullable)
-  - unrepairable_confirmed_by_user_id (nullable FK → users; manager role checked in Python)
+  - unrepairable_confirmed_by_user_id (nullable FK → users; laboratory technician or manager role checked in Python)
   - unrepairable_confirmed_at (nullable)
   - resolved_at (nullable; set when the ticket reaches approved or unrepairable)
 
-  **Repair workflow rules:**
-  - A ticket starts as pending.
-  - A Maintenance Technician records the repair, setting repaired_by_user_id and repaired_at; status becomes repaired.
-  - A Laboratory Technician or Manager approves the completed repair, setting repair_approved_by_user_id and repair_approved_at; status becomes approved.
-  - Alternatively, a Maintenance Technician proposes the equipment as unrepairable, setting unrepairable_proposed_by_user_id and unrepairable_proposed_at; status becomes unrepairable_proposed.
-  - A Manager confirms the proposal, setting unrepairable_confirmed_by_user_id and unrepairable_confirmed_at; status becomes unrepairable.
-  - The application checks the actor's actual role and the ticket's current status before each action, and updates the relevant fields and status in the same database transaction.
 ## 5. Inventory Management
 
 - **restock_requests**
