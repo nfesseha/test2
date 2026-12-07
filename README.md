@@ -98,7 +98,7 @@ All entities in the supplied database plan have SQLAlchemy models. The API imple
 Important gaps to complete before real use:
 - Creating a user login does not yet create its matching student/manager/technician profile record. Add role-specific profile forms and endpoints.
 - Add reservation time-overlap checks and database-level protection against simultaneous bookings of one unit.
-- Add manager workflows for deactivating users, resetting passwords, confirming unrepairable equipment, and fulfilling approved restock requests.
+- Add manager workflows for deactivating users, resetting passwords, and fulfilling approved restock requests. The repair approval and unrepairable confirmation workflow is implemented.
 - Configure CORS for the exact frontend development URL.
 - Add Alembic migrations when the schema changes. create_all creates missing tables but does not update existing tables.
 - Add tests, backups, HTTPS, a strong SECRET_KEY and a security review.
