@@ -60,7 +60,6 @@
 - **equipment_units** — the individual physical piece
   - type_id (FK → equipment_types)
   - serial_number (UNIQUE)
-  - asset_tag (UNIQUE)
   - laboratory_id (FK → laboratories)
   - storage_location
   - status: available, reserved, on_loan, in_repair, out_of_service
@@ -135,7 +134,7 @@
 - If approved:
   - The new physical items are added as individual records in **equipment_units**.
   - Each new unit is linked to the relevant equipment type through type_id.
-  - Each unit receives its own serial number, asset tag, laboratory, and initial status.
+  - Each unit receives its own serial number, laboratory, and initial status.
   - Once the new units have been added, the restock request is marked as fulfilled.
 
 ## 6. Audit Logging
