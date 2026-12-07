@@ -1,377 +1,374 @@
 # University Laboratory Equipment Booking System
 
-## 1. Database Design
+## 1. User Management
 
-This section describes the main entities, their attributes, and how they support the system.
+- **users**
+  - email (UNIQUE)
+  - password_hash
+  - role: manager, technician, student
+  - is_active
+  - must_change_password
+  - last_login_at
+  - updated_at
 
-### 1.1 User Management
+- **study_programs**
+  - name (UNIQUE)
+  - degree_level: bachelor, master
 
-#### `users`
+- **laboratories**
+  - name (UNIQUE)
+  - location
 
-Stores login credentials and account-level information for all system users.
+- **students**
+  - user_id (FK → users, UNIQUE)
+  - matriculation_number (UNIQUE)
+  - last_name
+  - first_name
+  - study_program_id (FK → study_programs)
+  - photo_path
 
-| Attribute | Description |
-|---|---|
-| `email` | Unique email address |
-| `password_hash` | Hashed password |
-| `role` | User role: `manager`, `technician`, or `student` |
-| `is_active` | Whether the account is active |
-| `must_change_password` | Whether the user must change their password |
-| `last_login_at` | Timestamp of the last login |
-| `updated_at` | Last update timestamp |
+- **technicians**
+  - user_id (FK → users, UNIQUE)
+  - employee_number (UNIQUE)
+  - last_name
+  - first_name
+  - laboratory_id (FK → laboratories)
+  - photo_path
 
-#### `study_programs`
+- **managers**
+  - user_id (FK → users, UNIQUE)
+  - employee_number (UNIQUE)
+  - last_name
+  - first_name
 
-| Attribute | Description |
-|---|---|
-| `name` | Unique study-program name |
-| `degree_level` | `bachelor` or `master` |
+## 2. Equipment Management
 
-#### `laboratories`
+- **equipment_categories**
+  - name (UNIQUE)
 
-| Attribute | Description |
-|---|---|
-| `name` | Unique laboratory name |
-| `location` | Laboratory location |
+- **equipment_types** — the product/model
+  - category_id (FK → equipment_categories)
+  - name
+  - manufacturer
+  - model_number (UNIQUE)
+  - description
+  - specs (JSON)
+  - default_loan_days
+  - requires_training
+  - is_active
 
-#### `students`
+- **equipment_units** — the individual physical piece
+  - type_id (FK → equipment_types)
+  - serial_number (UNIQUE)
+  - asset_tag (UNIQUE)
+  - laboratory_id (FK → laboratories)
+  - storage_location
+  - status: available, reserved, on_loan, in_repair, out_of_service
+  - condition: new, good, worn
+  - purchase_date
+  - warranty_until
+  - deleted_at
+  - updated_at
 
-Stores student-specific profile information.
+## 3. Reservations and Loans
 
-| Attribute | Description |
-|---|---|
-| `user_id` | FK to `users`; unique |
-| `matriculation_number` | Unique student number |
-| `last_name` | Student's last name |
-| `first_name` | Student's first name |
-| `study_program_id` | FK to `study_programs` |
-| `photo_path` | Path to the student's photo |
+- **reservations** — equipment booked but not yet taken
+  - unit_id (FK → equipment_units)
+  - student_id (FK → students)
+  - created_by_user_id (FK → users)
+  - status: active, fulfilled, cancelled, expired
+  - pickup_window_start
+  - pickup_window_end
+  - planned_return_at
+  - cancelled_at
 
-#### `technicians`
+- **loans** — equipment that has actually been taken
+  - unit_id (FK → equipment_units)
+  - student_id (FK → students)
+  - reservation_id (nullable FK → reservations)
+  - issued_by_user_id (FK → users)
+  - issued_at
+  - due_at
+  - returned_at (nullable)
+  - received_by_user_id (nullable FK → users)
+  - return_condition: good, damaged (nullable)
+  - notes
 
-Stores technician-specific profile information.
+## 4. Fines and Repairs
 
-| Attribute | Description |
-|---|---|
-| `user_id` | FK to `users`; unique |
-| `employee_number` | Unique employee number |
-| `last_name` | Technician's last name |
-| `first_name` | Technician's first name |
-| `laboratory_id` | FK to `laboratories` |
-| `photo_path` | Path to the technician's photo |
+- **fines**
+  - loan_id (FK → loans)
+  - type: late_return, damage
+  - amount
+  - paid_at (nullable)
+  - waived_at (nullable)
+  - waived_by_manager_id (nullable FK → managers)
+  - reason
 
-#### `managers`
+- **repair_tickets**
+  - unit_id (FK → equipment_units)
+  - loan_id (nullable FK → loans)
+  - damage_description
+  - status: pending, repaired, approved, unrepairable
+  - reported_by_user_id (FK → users)
+  - reported_at
+  - repaired_by_user_id (nullable FK → users)
+  - repaired_at (nullable)
+  - approved_by_user_id (nullable FK → users)
+  - unrepairable_proposed_at (nullable)
+  - resolved_at (nullable)
 
-Stores manager-specific profile information.
+## 5. Inventory and Demand
 
-| Attribute | Description |
-|---|---|
-| `user_id` | FK to `users`; unique |
-| `employee_number` | Unique employee number |
-| `last_name` | Manager's last name |
-| `first_name` | Manager's first name |
+- **restock_requests**
+  - type_id (FK → equipment_types)
+  - suggested_quantity
+  - reason
+  - status: proposed, approved, rejected, fulfilled
+  - decided_by_manager_id (nullable FK → managers)
+  - decided_at (nullable)
 
-### 1.2 Equipment Management
+- **unmet_demand**
+  - type_id (FK → equipment_types)
+  - student_id (FK → students)
+  - requested_at
 
-The design separates an equipment **type** (the product/model) from an equipment **unit** (a specific physical item).
+## 6. Audit Logging
 
-#### `equipment_categories`
-
-| Attribute | Description |
-|---|---|
-| `name` | Unique category name |
-
-#### `equipment_types`
-
-Represents an equipment product or model.
-
-| Attribute | Description |
-|---|---|
-| `category_id` | FK to `equipment_categories` |
-| `name` | Equipment type name |
-| `manufacturer` | Manufacturer |
-| `model_number` | Unique model number |
-| `description` | Description of the equipment |
-| `specs` | Technical specifications stored as JSON |
-| `default_loan_days` | Default loan duration |
-| `requires_training` | Whether training is required before use |
-| `is_active` | Whether this equipment type is active |
-
-#### `equipment_units`
-
-Represents each physical piece of equipment.
-
-| Attribute | Description |
-|---|---|
-| `type_id` | FK to `equipment_types` |
-| `serial_number` | Unique serial number |
-| `asset_tag` | Unique asset tag |
-| `laboratory_id` | FK to `laboratories` |
-| `storage_location` | Specific storage location |
-| `status` | `available`, `reserved`, `on_loan`, `in_repair`, or `out_of_service` |
-| `condition` | `new`, `good`, or `worn` |
-| `purchase_date` | Purchase date |
-| `warranty_until` | Warranty expiry date |
-| `deleted_at` | Timestamp for soft deletion; nullable |
-| `updated_at` | Last update timestamp |
-
-### 1.3 Reservations and Loans
-
-A reservation represents equipment that has been booked but not yet handed over. A loan represents equipment that has actually been issued to a student.
-
-#### `reservations`
-
-| Attribute | Description |
-|---|---|
-| `unit_id` | FK to `equipment_units` |
-| `student_id` | FK to `students` |
-| `created_by_user_id` | FK to `users`; user who created the reservation |
-| `status` | `active`, `fulfilled`, `cancelled`, or `expired` |
-| `pickup_window_start` | Start of the pickup window |
-| `pickup_window_end` | End of the pickup window |
-| `planned_return_at` | Planned return date and time |
-| `cancelled_at` | Cancellation timestamp; nullable |
-
-#### `loans`
-
-| Attribute | Description |
-|---|---|
-| `unit_id` | FK to `equipment_units` |
-| `student_id` | FK to `students` |
-| `reservation_id` | Nullable FK to `reservations` |
-| `issued_by_user_id` | FK to `users`; user who issued the equipment |
-| `issued_at` | Issue date and time |
-| `due_at` | Return deadline |
-| `returned_at` | Actual return date and time; nullable |
-| `received_by_user_id` | Nullable FK to `users`; user who received the return |
-| `return_condition` | `good` or `damaged`; nullable |
-| `notes` | Additional notes |
-
-### 1.4 Fines and Repairs
-
-#### `fines`
-
-| Attribute | Description |
-|---|---|
-| `loan_id` | FK to `loans` |
-| `type` | `late_return` or `damage` |
-| `amount` | Fine amount |
-| `paid_at` | Payment timestamp; nullable |
-| `waived_at` | Waiver timestamp; nullable |
-| `waived_by_manager_id` | Nullable FK to `managers` |
-| `reason` | Reason for the fine or waiver |
-
-#### `repair_tickets`
-
-| Attribute | Description |
-|---|---|
-| `unit_id` | FK to `equipment_units` |
-| `loan_id` | Nullable FK to `loans` |
-| `damage_description` | Description of the damage |
-| `status` | `pending`, `repaired`, `approved`, or `unrepairable` |
-| `reported_by_user_id` | FK to `users`; user who reported the damage |
-| `reported_at` | Report timestamp |
-| `repaired_by_user_id` | Nullable FK to `users`; user who repaired it |
-| `repaired_at` | Repair timestamp; nullable |
-| `approved_by_user_id` | Nullable FK to `users`; user who approved the repair |
-| `unrepairable_proposed_at` | Timestamp when unrepairable status was proposed; nullable |
-| `resolved_at` | Resolution timestamp; nullable |
-
-### 1.5 Inventory and Demand Management
-
-#### `restock_requests`
-
-| Attribute | Description |
-|---|---|
-| `type_id` | FK to `equipment_types` |
-| `suggested_quantity` | Suggested number of additional units |
-| `reason` | Reason for the request |
-| `status` | `proposed`, `approved`, `rejected`, or `fulfilled` |
-| `decided_by_manager_id` | Nullable FK to `managers` |
-| `decided_at` | Decision timestamp; nullable |
-
-#### `unmet_demand`
-
-Records requests for equipment when demand cannot be met.
-
-| Attribute | Description |
-|---|---|
-| `type_id` | FK to `equipment_types` |
-| `student_id` | FK to `students` |
-| `requested_at` | Request timestamp |
-
-### 1.6 System Logging
-
-#### `audit_logs`
-
-Stores records of important actions performed in the system.
-
-| Attribute | Description |
-|---|---|
-| `actor_user_id` | FK to `users`; user who performed the action |
-| `action` | Action performed |
-| `entity` | Type of entity affected |
-| `entity_id` | Identifier of the affected record |
-| `details` | Additional details stored as JSON |
+- **audit_logs**
+  - actor_user_id (FK → users)
+  - action
+  - entity
+  - entity_id
+  - details (JSON)
 
 ---
 
-## 2. Database Relationships
+## 7. Relationships
 
-The following table summarizes the relationships between entities.
+- **users**
+  - 1 → 0..1 students (depending on role)
+  - 1 → 0..1 technicians (depending on role)
+  - 1 → 0..1 managers (depending on role)
+  - 1 → many audit_logs
 
-| Relationship | Cardinality |
-|---|---|
-| `users` → `students` | 1 to 0..1 (depending on role) |
-| `users` → `technicians` | 1 to 0..1 (depending on role) |
-| `users` → `managers` | 1 to 0..1 (depending on role) |
-| `study_programs` → `students` | 1 to many |
-| `laboratories` → `technicians` | 1 to many |
-| `laboratories` → `equipment_units` | 1 to many |
-| `equipment_categories` → `equipment_types` | 1 to many |
-| `equipment_types` → `equipment_units` | 1 to many |
-| `equipment_types` → `restock_requests` | 1 to many |
-| `equipment_types` → `unmet_demand` | 1 to many |
-| `equipment_units` → `reservations` | 1 to many |
-| `equipment_units` → `loans` | 1 to many |
-| `equipment_units` → `repair_tickets` | 1 to many |
-| `students` → `reservations` | 1 to many |
-| `students` → `loans` | 1 to many |
-| `students` → `unmet_demand` | 1 to many |
-| `reservations` → `loans` | 1 to 0..1 |
-| `loans` → `fines` | 1 to many |
-| `loans` → `repair_tickets` | 1 to 0..many |
-| `users` → `audit_logs` | 1 to many |
+- **study_programs**
+  - 1 → many students
 
----
+- **laboratories**
+  - 1 → many technicians
+  - 1 → many equipment_units
 
-## 3. Status Workflows
+- **equipment_categories**
+  - 1 → many equipment_types
 
-These workflows describe the intended status transitions for the main processes.
+- **equipment_types**
+  - 1 → many equipment_units
+  - 1 → many restock_requests
+  - 1 → many unmet_demand
 
-### 3.1 Equipment Unit
+- **equipment_units**
+  - 1 → many reservations
+  - 1 → many loans
+  - 1 → many repair_tickets
 
-```text
-available → reserved → on_loan → available
-                              ↓
-                          in_repair
-                              ↓
-                          available
+- **students**
+  - 1 → many reservations
+  - 1 → many loans
+  - 1 → many unmet_demand
 
-in_repair → out_of_service
-```
+- **reservations**
+  - 1 → 0..1 loans
 
-### 3.2 Reservation
-
-```text
-             ┌→ fulfilled
-active ──────┼→ cancelled
-             └→ expired
-```
-
-### 3.3 Repair
-
-```text
-pending → repaired → approved
-   └──────────────→ unrepairable
-```
-
-### 3.4 Restock Request
-
-```text
-                ┌→ approved → fulfilled
-proposed ───────┤
-                └→ rejected
-```
+- **loans**
+  - 1 → many fines
+  - 1 → 0..many repair_tickets
 
 ---
 
-## 4. Role-Based Access Control
+## 8. Status Workflows
 
-The system has three roles:
+- **Equipment unit**
+  - available → reserved → on_loan → available
+  - available / on_loan → in_repair
+  - in_repair → available
+  - in_repair → out_of_service
 
-- **Student** — can manage their own reservations and view their own loans and fines.
-- **Technician** — handles equipment handovers, returns, inspections, repairs, and operational requests.
-- **Manager** — manages users and inventory, makes administrative decisions, and views audit logs.
+- **Reservation**
+  - active → fulfilled
+  - active → cancelled
+  - active → expired
 
-In the tables below:
-- **Yes / No** means the action is allowed or not allowed.
-- **Own** means the user's own records.
-- **Any** means any user's record.
-- **All** means all records.
-- **For student** means the technician or manager can perform the action on behalf of a student.
-- **Propose** means the technician can propose the action, but cannot make the final decision.
+- **Repair**
+  - pending → repaired → approved
+  - pending → unrepairable
 
-### 4.1 Account Management
-
-| Action | Student | Technician | Manager |
-|---|---:|---:|---:|
-| Log in and change own password | Yes | Yes | Yes |
-| View own profile | Yes | Yes | Yes |
-| Edit names, emails, and study programs | No | No | Yes |
-| Create, edit, and deactivate students | No | No | Yes |
-| Create, edit, and deactivate technicians | No | No | Yes |
-| Create managers | No | No | Yes |
-| Reset another user's password | No | No | Yes |
-
-### 4.2 Equipment and Inventory
-
-| Action | Student | Technician | Manager |
-|---|---:|---:|---:|
-| View equipment types and availability | Yes | Yes | Yes |
-| Manage categories, types, and units | No | No | Yes |
-| Manage laboratories and study programs | No | No | Yes |
-
-### 4.3 Reservations and Loans
-
-| Action | Student | Technician | Manager |
-|---|---:|---:|---:|
-| Create reservation | Own | For student | For student |
-| Cancel reservation | Own | Any | Any |
-| View reservations | Own | All | All |
-| Hand over equipment | No | Yes | Yes |
-| Process return and inspection | No | Yes | Yes |
-| View loans and overdue loans | Own | All | All |
-
-### 4.4 Fines
-
-| Action | Student | Technician | Manager |
-|---|---:|---:|---:|
-| View fines | Own | All | All |
-| Mark fine as paid | No | Yes | Yes |
-| Waive fine | No | No | Yes |
-
-### 4.5 Damage and Repairs
-
-| Action | Student | Technician | Manager |
-|---|---:|---:|---:|
-| Report damage | No | Yes | Yes |
-| Mark equipment as repaired | No | Yes | Yes |
-| Approve repair | No | Yes | Yes |
-| Declare equipment unrepairable | No | Propose | Yes |
-| View damage reports | No | Yes | Yes |
-
-### 4.6 Restock and Audit Logs
-
-| Action | Student | Technician | Manager |
-|---|---:|---:|---:|
-| View restock requests | No | Yes | Yes |
-| Approve, reject, and fulfill restock requests | No | No | Yes |
-| View audit log | No | No | Yes |
+- **Restock request**
+  - proposed → approved → fulfilled
+  - proposed → rejected
 
 ---
 
-## 5. Implementation Notes and Open Design Decisions
+## 9. Access Levels
 
-These points should be considered when translating the plan into the actual SQL schema and application logic.
+### Account Management
 
-1. **Primary keys:** The original entity outline does not explicitly list primary-key attributes. Define a primary key for every table during schema implementation.
-2. **Foreign keys and uniqueness:** Enforce the listed foreign-key relationships and unique constraints in the database, not only in application code.
-3. **Nullable attributes:** Fields marked nullable should allow `NULL` in the database. Other fields should be made nullable only when the requirements justify it.
-4. **Enumerated values:** Restrict role, status, condition, and type fields to the values listed in this plan.
-5. **JSON fields:** `equipment_types.specs` and `audit_logs.details` are intended to store structured JSON data.
-6. **Soft deletion:** `equipment_units.deleted_at` supports soft deletion, allowing a unit to be hidden from normal use without immediately removing its record.
-7. **Role enforcement:** The application must enforce permissions on the backend. Hiding an action in the interface is not sufficient access control.
-8. **User/profile consistency:** A user's role should match their profile record. The design should prevent one user from simultaneously having incompatible student, technician, and manager profiles.
-9. **Equipment availability:** Define which actions and events move a unit between statuses, including how a unit enters `in_repair` and when it can return to `available`.
-10. **Repair approval:** Clarify whether a repaired unit must be approved before it becomes available for reservation again.
+- **Log in and change own password**
+  - Student: yes
+  - Technician: yes
+  - Manager: yes
+
+- **View own profile**
+  - Student: yes
+  - Technician: yes
+  - Manager: yes
+
+- **Edit names, emails, and study programs**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+- **Create, edit, and deactivate students**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+- **Create, edit, and deactivate technicians**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+- **Create managers**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+- **Reset another user's password**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+### Equipment and Inventory
+
+- **View equipment types and availability**
+  - Student: yes
+  - Technician: yes
+  - Manager: yes
+
+- **Manage categories, types, and units**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+- **Manage laboratories and study programs**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+### Reservations and Loans
+
+- **Create reservation**
+  - Student: own
+  - Technician: for student
+  - Manager: for student
+
+- **Cancel reservation**
+  - Student: own
+  - Technician: any
+  - Manager: any
+
+- **View reservations**
+  - Student: own
+  - Technician: all
+  - Manager: all
+
+- **Hand over equipment**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **Process return and inspection**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **View loans and overdue loans**
+  - Student: own
+  - Technician: all
+  - Manager: all
+
+### Fines
+
+- **View fines**
+  - Student: own
+  - Technician: all
+  - Manager: all
+
+- **Mark fine as paid**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **Waive fine**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+### Damage and Repairs
+
+- **Report damage**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **Mark equipment as repaired**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **Approve repair**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **Declare equipment unrepairable**
+  - Student: no
+  - Technician: propose
+  - Manager: yes
+
+- **View damage reports**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+### Restock and Audit Logs
+
+- **View restock requests**
+  - Student: no
+  - Technician: yes
+  - Manager: yes
+
+- **Approve, reject, and fulfill restock requests**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+- **View audit log**
+  - Student: no
+  - Technician: no
+  - Manager: yes
+
+---
+
+## 10. Implementation Notes
+
+- Define a primary key for every table; the original outline did not specify them.
+- Enforce foreign keys and unique constraints in the database.
+- Make fields nullable only where explicitly indicated or where the requirements justify it.
+- Restrict role, status, condition, and type fields to the listed values.
+- Store `equipment_types.specs` and `audit_logs.details` as JSON.
+- Use `equipment_units.deleted_at` for soft deletion rather than immediately deleting equipment records.
+- Enforce role permissions in the backend, not only in the user interface.
+- Ensure a user's role matches their profile record and prevent incompatible profile combinations.
+- Define which actions move an equipment unit between statuses, especially when it enters `in_repair`.
+- Decide whether repair approval is required before a unit becomes available again.
